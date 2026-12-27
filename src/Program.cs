@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 
 namespace GuessingGame
 {
     class Program
     {
         static void Main(string[] args)
-        {   
+        {
             // I couldn't be bothered to add a check for reponses outside of y/n so it just finishes the program
             Console.WriteLine("[Y]/[N] START GUESSING GAME");
             string userSatus = Console.ReadLine().ToLower();
@@ -28,12 +28,12 @@ namespace GuessingGame
 
             while (userSatus == "n")
             {
-                if (textIndex >= textArr.Length ){ break; };
+                if (textIndex >= textArr.Length) { break; };
 
                 Console.WriteLine(textIndex);
                 Console.WriteLine(textArr[textIndex]);
                 Console.WriteLine("[Y]/[N] START GUESSING GAME");
-                
+
                 userSatus = Console.ReadLine().ToLower();
                 textIndex++;
             }
@@ -44,23 +44,39 @@ namespace GuessingGame
 
                 Random random = new Random();
                 int target;
-                int guess;
+                int? guess = null;
 
-                int min;
-                int max;
+                int? min = null;
+                int? max = null;
                 int range;
+                int idealAttempts;
 
                 bool isValid;
 
                 do
                 {
-                    Console.Write("Set Minimum: ");
-                    min = Convert.ToInt32(Console.ReadLine());
 
-                    Console.Write("Set Maximum: ");
-                    max = Convert.ToInt32(Console.ReadLine());
+                    do
+                    {
+                        try
+                        {
+                            Console.Write("Set Minimum: ");
+                            min = Convert.ToInt32(Console.ReadLine());
 
-                    range = max - min;
+                            Console.Write("Set Maximum: ");
+                            max = Convert.ToInt32(Console.ReadLine());
+
+                        }
+                        catch (FormatException e)
+                        {
+                            Console.WriteLine("[Minimum] OR [Maximum] ARE NOT INTEGERS");
+                            Console.WriteLine("SET NEW [Minimum] & [Maximum]");
+                        }
+
+                    }while (min is null || max is null);
+
+                    
+                    range = max!.Value - min!.Value;
 
                     isValid = (range > 0) ? true : false;
 
@@ -70,15 +86,13 @@ namespace GuessingGame
                         Console.WriteLine("SET NEW [Minimum] & [Maximum]");
                     }
 
-                }
-                while (!isValid);
+                }while (!isValid);
 
 
                 Console.WriteLine("VALID [Minimum] AND [Maximum]");
                 Console.WriteLine("SETTING UP GAME");
-                target = random.Next(min, max + 1);
-
-
+                target = random.Next(min!.Value, max!.Value + 1);
+                idealAttempts = (int)Math.Ceiling(Math.Log2(range + 1)); //eww math
 
                 do
                 {
@@ -88,8 +102,25 @@ namespace GuessingGame
                     Console.WriteLine("RANGE: " + min + " <-> " + max);
                     Console.WriteLine("CHOICES: " + (range + 1));
                     Console.WriteLine("WIN CHANCE: " + winProb + "%");
-                    Console.Write("\vInput Guess: ");
-                    guess = Convert.ToInt32(Console.ReadLine());
+                    
+                    do
+                    {
+                        try
+                        {
+                            Console.Write("\vInput Guess: ");
+                            guess = Convert.ToInt32(Console.ReadLine());
+
+                        }
+                        catch (FormatException e)
+                        {   
+                            guess = null;
+                            Console.WriteLine("[Guess] IS NOT AN INTEGER");
+                            Console.WriteLine("SET NEW [Guess]");
+                        }
+
+                    }while (guess is null);
+
+                    
 
                     if (guess > target)
                     {
@@ -108,20 +139,18 @@ namespace GuessingGame
                         }
                     }
 
-                    range = max - min;
-                }
-                while (guess != target);
+                    range = max!.Value - min!.Value;
+                    
+                }while (guess != target);
 
                 Console.WriteLine("\vYou Won in " + attempts + " tries!");
 
 
-                // too lazy to add system where this conditional scales relative to inital range
-                // would make so you can't farm "Great Game" with 1 - 2
-                if (attempts < 4)
+                if (attempts < idealAttempts)
                 {
                     Console.WriteLine("Great Game");
                 }
-                else if (attempts < 8)
+                else if (attempts < idealAttempts * 2)
                 {
                     Console.WriteLine("Good Game");
                 }
